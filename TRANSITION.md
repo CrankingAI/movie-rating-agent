@@ -308,8 +308,22 @@ Bicep against the same names in the old sub.
 
 ## 5. Decommission the old OpenEval deployment
 
+> ✅ **Done 2026-09-26.** The old RG is deleted. The Foundry account is
+> purged, the Log Analytics workspace is force-deleted, and the SP's
+> Contributor assignment on OpenEval is removed. `local.settings.json` now
+> points at BillDev. There was nothing to capture for §5a: the `jobs`
+> container was empty. Before deletion, the old stack had 0 Function
+> executions and 0 Foundry calls in the preceding 90 days. The steps below
+> are kept for reference and corrected to match what actually worked.
+
 > ⚠️ **Destructive.** Read this whole section before running any commands.
 > Resource-group deletion is irreversible and takes ~10 minutes to complete.
+>
+> Pin the az context to the old subscription first
+> (`az account set --subscription cc73752c-0fe7-4a20-bad5-27505cada36c`).
+> If your default context is in another tenant, `az role assignment` and
+> `az ad` calls fail with `InvalidAuthenticationTokenTenant`, even when you
+> pass `--subscription` or `--scope`.
 
 ### 5a. Capture anything you want to keep
 
@@ -371,12 +385,13 @@ unless you purge them:
    az monitor log-analytics workspace delete \
      --workspace-name log-movie-rating-agent-dev \
      --resource-group rg-movie-rating-agent-dev \
-     --subscription cc73572c-0fe7-4a20-bad5-27505cada36c \
+     --subscription cc73752c-0fe7-4a20-bad5-27505cada36c \
      --force true --yes
    ```
 
-   (Already deleted as part of the RG; this command is the explicit "purge
-   the soft-deleted record" if it lingers.)
+   Run this **before** §5b. `--force` deletes the workspace permanently.
+   If you let the RG delete take it instead, it is only soft-deleted for 14
+   days, and this command then returns `ResourceNotFound`.
 
 ### 5d. Remove the old role assignment from the SP
 
@@ -398,14 +413,20 @@ az role assignment delete \
 
 * `src/MovieRatingAgent.Functions/local.settings.json` (gitignored) still
   contains the **old** Foundry endpoint and key plus the **old** App
-  Insights connection string. Refresh:
+  Insights connection string. `./scripts/set-local-creds.sh` does **not**
+  fix this, because it only writes the Aspire AppHost user-secrets. (It
+  used to hard-code `foundry-modelid` to `gpt-5.4`, which BillDev does not
+  deploy. It now reads the deployed Function App's `Foundry__ModelId`.)
+  Set these four values in `local.settings.json` by hand, using the BillDev
+  stack:
 
   ```bash
-  ./scripts/set-local-creds.sh
+  SUB=379168a0-b9fc-4fa0-a3cd-ce32ab20ee70; RG=rg-movie-rating-agent-dev
+  az cognitiveservices account show     -n ai-movie-rating-agent-dev-379168 -g $RG --subscription $SUB --query properties.endpoint -o tsv  # Foundry__Endpoint
+  az cognitiveservices account keys list -n ai-movie-rating-agent-dev-379168 -g $RG --subscription $SUB --query key1 -o tsv            # Foundry__ApiKey
+  # Foundry__ModelId: gpt-4o-mini (or gpt-4o), matching Parameters:foundry-modelid in the Aspire user-secrets
+  az monitor app-insights component show --app appi-movie-rating-agent-dev -g $RG --subscription $SUB --query connectionString -o tsv   # APPLICATIONINSIGHTS_CONNECTION_STRING
   ```
-
-  This re-fetches the endpoint+key from the **new** subscription and
-  pushes them into the Aspire AppHost user-secrets store.
 
 * `./otel-export/*.jsonl` files are left over from prior local runs. Safe
   to delete (`rm -f otel-export/*.jsonl`) — they will be regenerated on the
