@@ -197,6 +197,7 @@ Built with **Pico CSS v2** (classless variant, loaded from jsDelivr CDN). Uses s
 - **Rate tab**: Movie name input → async job submission → poll → display score badge, sub-scores, reasoning, pros/cons, info link
 - **Learn tab**: How it works, agent workflow diagram (SVG), job lifecycle sequence diagram (SVG), scoring dimensions table, pipeline steps, tech stack badges
 - **Footer**: domain link + "Powered by Agent Framework · Microsoft Foundry · Microsoft Azure" + repo link + version from `/readyz`
+- **Footer credit**: the footer ends with "A DevPartners Labs project", with "DevPartners Labs" linking to https://devpartners.com/labs (the standard across DevPartners Labs sites); keep it
 - **Movie display**: Shows "Title (Year)" with a "More about this film" link (priority: official site > Wikipedia > IMDb > Google search)
 
 ### Deploying the SWA
