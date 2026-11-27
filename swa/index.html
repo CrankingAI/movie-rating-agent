@@ -159,11 +159,45 @@
         }
         .theme-toggle:hover { opacity: 1; }
 
-        /* Subtle footer */
-        body > footer { text-align: center; opacity: 0.8; }
+        /* Subtle footer: fade its text lines, not the Labs badge */
+        body > footer { text-align: center; }
+        body > footer > p { opacity: 0.8; }
 
-        /* Version display */
-        #version { font-size: 0.7rem; opacity: 0.4; margin-top: 0.5rem; }
+        /* Version display (0.32 = 0.4 x the footer's 0.8) */
+        #version { font-size: 0.7rem; opacity: 0.32; margin-top: 0.5rem; }
+
+        /* DevPartners Labs badge (agent-kit ADR-0011). Copy as-is; don't restyle. */
+        .devp-labs-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45em;
+          min-height: 26px;
+          box-sizing: border-box;
+          padding: 3px 11px 3px 7px;
+          border: 1px solid rgb(255 255 255 / 0.14);
+          border-radius: 999px;
+          background: #090d1d;
+          color: #a7b3d6;
+          font: 500 12.5px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+          letter-spacing: normal;
+          text-decoration: none;
+          white-space: nowrap;
+        }
+        .devp-labs-badge b {
+          color: #f4f6fb;
+          font-weight: 650;
+        }
+        .devp-labs-badge svg {
+          flex: none;
+        }
+        .devp-labs-badge:hover b {
+          text-decoration: underline;
+        }
+        /* White ring inside a navy ring: visible on light and dark pages alike. */
+        .devp-labs-badge:focus-visible {
+          outline: 2px solid transparent;
+          box-shadow: 0 0 0 2px #f4f6fb, 0 0 0 4px #090d1d;
+        }
     </style>
 </head>
 <body>
@@ -292,7 +326,22 @@
             <a href="https://github.com/CrankingAI/movie-rating-agent">github.com/CrankingAI/movie-rating-agent</a>
         </small></p>
         <p id="version"></p>
-        <p><small>A <a href="https://devpartners.com/labs">DevPartners Labs</a> project</small></p>
+        <a class="devp-labs-badge" href="https://devpartners.com/labs">
+          <svg viewBox="78 78 356 356" width="16" height="16" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="devp-labs-mark" x1="80" y1="404" x2="432" y2="108" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#8b5cf6" />
+                <stop offset="1" stop-color="#22d3ee" />
+              </linearGradient>
+            </defs>
+            <g fill="none" stroke="url(#devp-labs-mark)" stroke-width="58" stroke-linecap="round">
+              <line x1="256" y1="136" x2="256" y2="376" />
+              <circle cx="182" cy="302" r="74" />
+              <circle cx="330" cy="210" r="74" />
+            </g>
+          </svg>
+          <span>A <b>DevPartners Labs</b> project</span>
+        </a>
     </footer>
 
     <script>
