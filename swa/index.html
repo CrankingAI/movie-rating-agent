@@ -163,6 +163,24 @@
         body > footer { text-align: center; }
         body > footer > p { opacity: 0.8; }
 
+        /* The page you are on stays a link but reads as "you are here", by
+           more than color. In the nav (where Pico drops underlines): bold
+           with an underline bar. In the header and footer: the text color,
+           bold, no underline. */
+        nav a[aria-current="page"] {
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 0.35em;
+        }
+        header p a[aria-current="page"],
+        footer a[aria-current="page"] {
+            color: var(--pico-contrast);
+            font-weight: 600;
+            text-decoration: none;
+            cursor: default;
+        }
+
         /* Version display (0.32 = 0.4 x the footer's 0.8) */
         #version { font-size: 0.7rem; opacity: 0.32; margin-top: 0.5rem; }
     </style>
@@ -171,11 +189,11 @@
     <header>
         <h1>🎬 Movie Rating Agent</h1>
         <p>AI-powered movie greatness scoring (0-100)</p>
-        <p><small><a href="https://movieratingagent.com/">movieratingagent.com</a></small></p>
+        <p><small><a href="https://movieratingagent.com/" aria-current="page">movieratingagent.com</a></small></p>
         <nav>
             <ul>
-                <li><a href="#" data-tab="rate" aria-current="page" onclick="switchTab('rate'); return false;">Rate</a></li>
-                <li><a href="#" data-tab="learn" onclick="switchTab('learn'); return false;">Learn</a></li>
+                <li><a href="/" data-tab="rate" aria-current="page">Rate</a></li>
+                <li><a href="/learn" data-tab="learn">Learn</a></li>
             </ul>
             <ul>
                 <li><button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle light/dark theme">🌙</button></li>
@@ -286,7 +304,7 @@
     </main>
 
     <footer>
-        <p><a href="https://movieratingagent.com/"><strong>movieratingagent.com</strong></a></p>
+        <p><a href="https://movieratingagent.com/" aria-current="page"><strong>movieratingagent.com</strong></a></p>
         <p><small>
             Powered by Agent Framework · Microsoft Foundry · Microsoft Azure
             <br/>
@@ -327,12 +345,43 @@
 
         input.addEventListener('keydown', e => { if (e.key === 'Enter') rateMovie(); });
 
-        function switchTab(name) {
-            document.querySelectorAll('nav [data-tab]').forEach(a => a.removeAttribute('aria-current'));
-            document.querySelector(`nav [data-tab="${name}"]`).setAttribute('aria-current', 'page');
-            document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== `tab-${name}`);
-            if (name === 'rate') input.focus();
+        // Rate is / and Learn is /learn: real addresses, so Back, Forward,
+        // bookmarks and shared links work (SWA's navigationFallback serves this
+        // page for /learn). Every link to the page you are on carries
+        // aria-current="page" and no other does (agent-kit
+        // docs/accessibility-patterns.md); markCurrent() keeps that true as the
+        // address changes. The markup is right for / without JavaScript.
+        const VIEWS = { '/': 'rate', '/learn': 'learn' };
+        const SITE_HOSTS = new Set(['movieratingagent.com', 'www.movieratingagent.com', location.host]);
+        const trimPath = p => p.replace(/\/+$/, '') || '/';
+
+        function markCurrent() {
+            const here = trimPath(location.pathname);
+            document.querySelectorAll('header a[href], footer a[href]').forEach(a => {
+                const url = new URL(a.getAttribute('href'), location.href);
+                const isHere = SITE_HOSTS.has(url.host) && !url.hash && !url.search
+                    && trimPath(url.pathname) === here;
+                if (isHere) a.setAttribute('aria-current', 'page');
+                else a.removeAttribute('aria-current');
+            });
         }
+
+        function showView(byUser) {
+            const name = VIEWS[trimPath(location.pathname)] || 'rate';
+            document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== `tab-${name}`);
+            markCurrent();
+            if (byUser && name === 'rate') input.focus();
+        }
+
+        document.querySelectorAll('nav a[data-tab]').forEach(a => a.addEventListener('click', e => {
+            // Let modified clicks open a new tab or window as usual.
+            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            if (trimPath(a.pathname) !== trimPath(location.pathname)) history.pushState(null, '', a.pathname);
+            showView(true);
+        }));
+        window.addEventListener('popstate', () => showView(false));
+        showView(false);
 
         async function callProbe(endpoint, resultId) {
             const el = document.getElementById(resultId);

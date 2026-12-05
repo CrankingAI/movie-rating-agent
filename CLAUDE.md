@@ -195,10 +195,11 @@ Results: `eval-results/` (36 per-combination JSON files + `analysis.json` + `qua
 
 Built with **Pico CSS v2** (classless variant, loaded from jsDelivr CDN). Uses semantic HTML (`<header>`, `<main>`, `<footer>`, `<article>`, `<section>`, `<nav>`, `<details>`, `<fieldset role="group">`, `<kbd>`, `<blockquote>`) so Pico styles everything automatically. Dark theme forced via `data-theme="dark"` with a cinema amber accent color (`--pico-primary: #f0a030`). Custom CSS is limited to app-specific components (score badge, sub-scores grid, pros/cons layout, spinner).
 
-- **Rate tab**: Movie name input → async job submission → poll → display score badge, sub-scores, reasoning, pros/cons, info link
-- **Learn tab**: How it works, agent workflow diagram (SVG), job lifecycle sequence diagram (SVG), scoring dimensions table, pipeline steps, tech stack badges
+- **Rate tab** (`/`): Movie name input → async job submission → poll → display score badge, sub-scores, reasoning, pros/cons, info link
+- **Learn tab** (`/learn`): How it works, agent workflow diagram (SVG), job lifecycle sequence diagram (SVG), scoring dimensions table, pipeline steps, tech stack badges
 - **Footer**: domain link + "Powered by Agent Framework · Microsoft Foundry · Microsoft Azure" + repo link + version from `/readyz`
 - **Footer credit**: the footer ends with the DevPartners Labs badge v2: `swa/devp-labs-badge-v2.svg` (served at `/devp-labs-badge-v2.svg`) plus the markup from agent-kit's `docs/labs-badge/` (ADR-0011), linking to https://devpartners.com/labs; keep it. It needs no CSS, and nothing may fade or filter it: the footer's fade (`opacity: 0.8`) is on its `<p>` lines, not the badge
+- **The page you are on**: Rate and Learn are real addresses (`/`, `/learn`; SWA's `navigationFallback` serves `index.html` for `/learn`), switched with `history.pushState` and `popstate`. Every link to the current address (nav, header and footer domain links) carries `aria-current="page"` and no other does (agent-kit `docs/accessibility-patterns.md`); `markCurrent()` keeps that true as the address changes, and the markup is right for `/` without JavaScript. Never `href="#"` tabs. The current item is bold, and underlined in the nav, so it doesn't rely on color. CI runs `scripts/check-current-page.py` (copied from agent-kit; change it there first) over `swa/`
 - **Movie display**: Shows "Title (Year)" with a "More about this film" link (priority: official site > Wikipedia > IMDb > Google search)
 
 ### Deploying the SWA

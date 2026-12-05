@@ -26,3 +26,6 @@ jobs:
 
       - name: Test
         run: dotnet test MovieRatingAgent.slnx --no-build --configuration Release --verbosity normal
+
+      - name: Links to the current page carry aria-current="page"
+        run: python3 scripts/check-current-page.py --root swa --host movieratingagent.com --host www.movieratingagent.com
