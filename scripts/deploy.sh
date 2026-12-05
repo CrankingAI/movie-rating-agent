@@ -169,9 +169,9 @@ if [[ "$DEPLOY_SWA" == true ]]; then
     --name "$SWA_NAME" \
     --resource-group "$RESOURCE_GROUP" \
     --query "properties.apiKey" -o tsv)"
-  npx -y @azure/static-web-apps-cli deploy "${REPO_ROOT}/swa" \
-    --deployment-token "$DEPLOY_TOKEN" \
-    --env "$SWA_DEPLOY_ENV" 2>&1 | tail -3
+  # The token reaches the CLI through its environment, not argv.
+  SWA_CLI_DEPLOYMENT_TOKEN="$DEPLOY_TOKEN" npx -y "$SWA_CLI" deploy "${REPO_ROOT}/swa" \
+    --env "$SWA_DEPLOY_ENV" --no-use-keychain 2>&1 | tail -3
   echo "==> SWA deployment complete."
   echo ""
 fi

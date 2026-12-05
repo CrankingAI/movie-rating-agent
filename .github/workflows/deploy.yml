@@ -217,6 +217,7 @@ jobs:
             echo "AZURE_RESOURCE_GROUP=${RESOURCE_GROUP}"
             echo "AZURE_SWA_NAME=${SWA_NAME}"
             echo "AZURE_SWA_DEPLOY_ENV=${SWA_DEPLOY_ENV}"
+            echo "SWA_CLI=${SWA_CLI}"
           } >> "$GITHUB_ENV"
 
       - name: Read version
@@ -236,9 +237,10 @@ jobs:
             --name "${{ env.AZURE_SWA_NAME }}" \
             --resource-group "${{ env.AZURE_RESOURCE_GROUP }}" \
             --query "properties.apiKey" -o tsv)
-          npx -y @azure/static-web-apps-cli deploy ./swa \
-            --deployment-token "$DEPLOY_TOKEN" \
-            --env "${{ env.AZURE_SWA_DEPLOY_ENV }}"
+          echo "::add-mask::$DEPLOY_TOKEN"
+          # The token reaches the CLI through its environment, not argv.
+          SWA_CLI_DEPLOYMENT_TOKEN="$DEPLOY_TOKEN" npx -y "$SWA_CLI" deploy ./swa \
+            --env "${{ env.AZURE_SWA_DEPLOY_ENV }}" --no-use-keychain
 
       - name: Verify SWA route and linked backend
         shell: bash

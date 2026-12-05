@@ -47,7 +47,11 @@ BICEP_PARAMS_WITH_DOMAIN="infra/main.with-domain.bicepparam"
 
 # Code paths.
 FUNCTIONS_PROJECT="src/MovieRatingAgent.Functions/MovieRatingAgent.Functions.csproj"
-SWA_DEPLOY_ENV="default"
+# SWA CLI 2.1.0 rejects "default" ("The environment name "default" is
+# invalid"); "production" is the production environment's name.
+SWA_DEPLOY_ENV="production"
+# Pinned, so a new CLI release can't change deploys underneath us.
+SWA_CLI="@azure/static-web-apps-cli@2.0.10"
 
 # Custom domain. Empty during initial bring-up; set to 'movieratingagent.com'
 # only after Cloudflare DNS records are in place (see TRANSITION.md).

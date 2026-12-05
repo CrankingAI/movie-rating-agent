@@ -206,7 +206,7 @@ Built with **Pico CSS v2** (classless variant, loaded from jsDelivr CDN). Uses s
 
 ```bash
 DEPLOY_TOKEN=$(az staticwebapp secrets list --name swa-movie-rating-agent-dev --resource-group rg-movie-rating-agent-dev --query "properties.apiKey" -o tsv)
-npx @azure/static-web-apps-cli deploy ./swa --deployment-token "$DEPLOY_TOKEN" --env default
+SWA_CLI_DEPLOYMENT_TOKEN="$DEPLOY_TOKEN" npx @azure/static-web-apps-cli@2.0.10 deploy ./swa --env production
 ```
 
 ## Health Endpoints
